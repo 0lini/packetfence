@@ -114,6 +114,8 @@ EOT
 # - RFC 5176 Disconnect with a colon-delimited MAC, as in the
 #   "RFC3576 - Generic CoA Colon Delimited" re-authentication profile
 #   (switch side: radius dynamic-server client, eapol radius-dynamic-server enable)
+# - no PORTBOUNCE on Disconnect: it would bounce the whole port, including a
+#   phone in front of the PC. MAB devices may keep their old IP until DHCP renews
 # Not yet verified on a switch:
 # - Extreme-Dynamic-Client-Assignment needs a dictionary entry (vendor 1916)
 # - the separator between key/value pairs is assumed to be a comma
