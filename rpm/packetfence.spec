@@ -284,8 +284,8 @@ Requires: libdrm >= 2.4.74
 Requires: python3-impacket >= 0.9.23
 Requires: fping, MySQL-python
 # OpenVAS
-Requires: openvas-cli
-Requires: openvas-libraries
+# gvm-cli (python-gvm / gvm-tools) is needed to talk to gvmd, see the compliance checks documentation
+Recommends: python3-gvm-tools
 
 # pki
 Requires: perl(Crypt::SMIME)

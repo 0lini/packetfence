@@ -21,7 +21,7 @@ use File::Find qw(find);
 has_field 'ip' =>
   (
    type => 'Text',
-   label => 'Hostname or IP Address',
+   label => 'Hostname, IP Address or gvmd socket path',
    required => 1,
    messages => { required => 'Please specify the hostname or IP of the scan engine' },
   );
@@ -31,7 +31,7 @@ has_field 'port' =>
    type => 'Port',
    label => 'Port of the service',
    tags => { after_element => \&help,
-             help => 'If you use an alternative port, please specify' },
+             help => 'Port of gvmd (GMP over TLS), 9390 by default. Ignored when a unix socket path is used as the address.' },
    default => 9390,
   );
 has_field 'type' =>
@@ -42,7 +42,7 @@ has_field 'type' =>
 
 has_block definition =>
   (
-   render_list => [ qw(id ip type username password port openvas_alertid openvas_configid openvas_reportformatid categories oses duration pre_registration registration post_registration) ],
+   render_list => [ qw(id ip type username password port openvas_alertid openvas_configid openvas_reportformatid openvas_portlistid categories oses duration pre_registration registration post_registration) ],
   );
 
 has_field 'openvas_alertid' =>
@@ -67,7 +67,15 @@ has_field 'openvas_reportformatid' =>
    label => 'Report format ID',
    default => '',
    tags => { after_element => \&help,
-             help => 'ID of the "CSV Results" report format on the OpenVAS server' },
+             help => 'ID of the "CSV Results" report format on the OpenVAS (GVM) server' },
+  );
+
+has_field 'openvas_portlistid' =>
+  (
+   type => 'Text',
+   label => 'Port list ID',
+   tags => { after_element => \&help,
+             help => 'Optional. ID of the port list to scan on the OpenVAS (GVM) server. Required by recent GVM versions when no default port list is applied.' },
   );
 
 =over

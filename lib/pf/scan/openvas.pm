@@ -9,6 +9,7 @@ pf::scan::openvas
 =head1 DESCRIPTION
 
 pf::scan::openvas is a module to add OpenVAS scanning option.
+It talks GMP to gvmd (Greenbone Vulnerability Management) through C<gvm-cli>.
 
 =cut
 
@@ -19,6 +20,7 @@ use Text::CSV;
 use pf::log;
 use MIME::Base64;
 use Readonly;
+use XML::LibXML;
 
 use base ('pf::scan');
 
@@ -48,19 +50,74 @@ sub _get_scan_id {
     return $self->{_scanId};
 }
 
+=head2 _connection_args
+
+Build the C<gvm-cli> connection arguments.
+C<omp> was removed from the Greenbone Community Edition (GVM 21.04 and later),
+C<gvm-cli> from gvm-tools speaks the same GMP protocol.
+
+If the configured address starts with a C</> it is the path of the local gvmd
+unix socket (ex: C</run/gvmd/gvmd.sock>), otherwise gvmd is reached over TLS.
+
+=cut
+
+sub _connection_args {
+    my ($self) = @_;
+    if (($self->{_ip} // '') =~ m#^/#) {
+        return ('socket', '--socketpath', $self->{_ip});
+    }
+    return ('tls', '--hostname', $self->{_ip}, '--port', $self->{_port});
+}
+
+=head2 sendCommand
+
+Send a GMP XML command to gvmd with C<gvm-cli> and return the raw output
+
+=cut
+
 sub sendCommand {
     my ($self, $command) = @_;
     my @cmds = (
-        'omp',
-        '-h', $self->{_ip},
-        '-p', $self->{_port},
-        '-u', $self->{_username},
-        '-w', $self->{_password},
-        '-X', $command
+        'gvm-cli',
+        '--gmp-username', $self->{_username},
+        '--gmp-password', $self->{_password},
+        $self->_connection_args,
+        '--xml', $command,
     );
-    my $output = safe_pf_run(@cmds);
-    return $output;
+    my $output = safe_pf_run(@cmds, { log_strip => qr/\Q$self->{_password}\E/ });
+    return $output // '';
 }
+
+=head2 _xml_escape
+
+Escape a value before it is embedded in a GMP command
+
+=cut
+
+sub _xml_escape {
+    my ($self, $s) = @_;
+    $s //= '';
+    $s =~ s/&/&amp;/g;
+    $s =~ s/</&lt;/g;
+    $s =~ s/>/&gt;/g;
+    $s =~ s/"/&quot;/g;
+    $s =~ s/'/&apos;/g;
+    return $s;
+}
+
+=head2 _parse_response
+
+Parse the XML output of C<gvm-cli>, returns the document or undef when the
+output is not valid XML (connection or authentication error for example)
+
+=cut
+
+sub _parse_response {
+    my ($self, $output) = @_;
+    my $doc = eval { XML::LibXML->load_xml(string => $output) };
+    return $doc;
+}
+
 =head1 METHODS
 
 =over
@@ -77,21 +134,23 @@ sub createTarget {
 
     my $name = $self->_get_scan_id();
     my $target_host = $self->{_scanIp};
-    my $command = "<create_target><name>$name</name><hosts>$target_host</hosts></create_target>";
+    my $command = "<create_target><name>" . $self->_xml_escape($name) . "</name><hosts>" . $self->_xml_escape($target_host) . "</hosts>";
+    # Recent gvmd versions need to know which ports to scan
+    if (my $port_list_id = $self->{_openvas_portlistid}) {
+        $command .= "<port_list id=\"" . $self->_xml_escape($port_list_id) . "\"/>";
+    }
+    $command .= "</create_target>";
 
     $logger->info("Creating a new scan target named $name for host $target_host");
 
-    my $cmd = "omp -h $self->{_ip} -p $self->{_port} -u $self->{_username} -w $self->{_password} -X '$command'";
-    $logger->debug("Scan target creation command: $cmd");
     my $output = $self->sendCommand($command);
     chomp($output);
     $logger->debug("Scan target creation output: $output");
 
-    # Fetch response status and target id
-    my ($target_id, $response) = ($output =~ /<create_target_response.*id="([a-zA-Z0-9\-]+)".*status="([0-9]+)"/x);
-
-    # Scan target successfully created
-    if ( defined($response) && $response eq $RESPONSE_RESOURCE_CREATED ) {
+    my $doc = $self->_parse_response($output);
+    my $node = $doc && $doc->documentElement;
+    if ($node && $node->nodeName eq 'create_target_response' && ($node->getAttribute('status') // '') eq $RESPONSE_RESOURCE_CREATED) {
+        my $target_id = $node->getAttribute('id');
         $logger->info("Scan target named $name successfully created with id: $target_id");
         $self->{_targetId} = $target_id;
         return $TRUE;
@@ -116,17 +175,14 @@ sub createTask {
     $logger->info("Creating a new scan task named $name");
 
     my $command = $self->_get_task_string($name, $self->{_openvas_configid}, $self->{_targetId});
-    my $cmd = "omp -h $self->{_ip} -p $self->{_port} -u $self->{_username} -w $self->{_password} -X '$command'";
-    $logger->debug("Scan task creation command: $cmd");
     my $output = $self->sendCommand($command);
     chomp($output);
     $logger->debug("Scan task creation output: $output");
 
-    # Fetch response status and task id
-    my ($task_id, $response) = ($output =~ /<create_task_response.*id="([a-zA-Z0-9\-]*)".*status="([0-9]+)"/x);
-
-    # Scan task successfully created
-    if ( defined($response) && $response eq $RESPONSE_RESOURCE_CREATED ) {
+    my $doc = $self->_parse_response($output);
+    my $node = $doc && $doc->documentElement;
+    if ($node && $node->nodeName eq 'create_task_response' && ($node->getAttribute('status') // '') eq $RESPONSE_RESOURCE_CREATED) {
+        my $task_id = $node->getAttribute('id');
         $logger->info("Scan task named $name successfully created with id: $task_id");
         $self->{_taskId} = $task_id;
         return $TRUE;
@@ -153,32 +209,33 @@ sub processReport {
     my $report_id = $info->{report_id};
     my $mac = $info->{mac};
     my $report_format_id    = $self->{'_openvas_reportformatid'};
-    my $command             = "<get_reports report_id=\"$report_id\" format_id=\"$report_format_id\"/>";
+    # Ask for every page of the report, the default filter only returns the first 10 results
+    my $command = "<get_reports report_id=\"" . $self->_xml_escape($report_id) . "\" format_id=\"" . $self->_xml_escape($report_format_id) . "\" details=\"1\" ignore_pagination=\"1\" filter=\"apply_overrides=0 levels=hml min_qod=70 first=1 rows=-1\"/>";
 
     $logger->info("Getting the scan report for the finished scan task named $task_name");
 
-    my $cmd = "omp -h $self->{_ip} -p $self->{_port} -u $self->{_username} -w $self->{_password} -X '$command'";
-    $logger->debug("Report fetching command: $cmd");
     my $output = $self->sendCommand($command);
     chomp($output);
     $logger->debug("Report fetching output: $output");
 
-    # Fetch response status and report
-    my ($response, $raw_report) = ($output =~ /<get_reports_response.*status="([0-9]+)".*"text\/csv">([a-zA-Z0-9\=\+\/]+)/x);
+    my $doc = $self->_parse_response($output);
+    my $node = $doc && $doc->documentElement;
+    if ($node && $node->nodeName eq 'get_reports_response' && ($node->getAttribute('status') // '') eq $RESPONSE_OK) {
+        my ($report_node) = $doc->findnodes('//report[@content_type="text/csv"]');
+        my $raw_report = $report_node ? $report_node->textContent : undef;
+        if (defined($raw_report) && $raw_report =~ /\S/) {
+            $logger->info("Report id $report_id successfully fetched for task named $task_name");
+            my $report = decode_base64($raw_report);   # we need to decode the base64 report
 
-    # Scan report successfully fetched
-    if ( defined($response) && $response eq $RESPONSE_OK && defined($raw_report) ) {
-        $logger->info("Report id $report_id successfully fetched for task named $task_name");
-        my $report = decode_base64($raw_report);   # we need to decode the base64 report
+            my $csv = Text::CSV->new ( { binary => 1, auto_diag => 2 } );
+            open my $io, "<", \$report;
+            $csv->column_names($csv->getline($io));
+            while(my $row = $csv->getline_hr($io)) {
+                security_event_trigger( { 'mac' => $mac, 'tid' => $row->{'NVT OID'}, 'type' => 'OpenVAS' } );
+            }
 
-        my $csv = Text::CSV->new ( { binary => 1, auto_diag => 2 } );
-        open my $io, "<", \$report;
-        $csv->column_names($csv->getline($io));
-        while(my $row = $csv->getline_hr($io)) {
-            security_event_trigger( { 'mac' => $mac, 'tid' => $row->{'NVT OID'}, 'type' => 'OpenVAS' } );
+            return $TRUE;
         }
-
-        return $TRUE;
     }
 
     $logger->warn("There was an error fetching the scan report for the task named $task_name, here's the output: $output");
@@ -209,6 +266,7 @@ sub new {
             '_openvas_alertid'         => undef,
             '_openvas_configid'         => undef,
             '_openvas_reportformatid'   => undef,
+            '_openvas_portlistid'       => undef,
             '_targetId'         => undef,
             '_escalatorId'      => undef,
             '_taskId'           => undef,
@@ -235,8 +293,11 @@ sub startScan {
     my ( $self ) = @_;
     my $logger = get_logger();
 
-    $self->createTarget();
-    $self->createTask();
+    unless ($self->createTarget() && $self->createTask()) {
+        $logger->error("Unable to start the OpenVAS scan for $self->{_scanIp}");
+        $self->{_scanId} = undef;
+        return;
+    }
     $self->startTask();
 
     my $scan_security_event_id = $pf::constants::scan::POST_SCAN_SECURITY_EVENT_ID;
@@ -266,21 +327,18 @@ sub startTask {
 
     my $name    = $self->_get_scan_id();
     my $task_id = $self->{_taskId};
-    my $command = "<start_task task_id=\"$task_id\"/>";
+    my $command = "<start_task task_id=\"" . $self->_xml_escape($task_id) . "\"/>";
 
     $logger->info("Starting scan task named $name");
 
-    my $cmd = "omp -h $self->{_ip} -p $self->{_port} -u $self->{_username} -w $self->{_password} -X '$command'";
-    $logger->debug("Scan task starting command: $cmd");
     my $output = $self->sendCommand($command);
     chomp($output);
     $logger->debug("Scan task starting output: $output");
 
-    # Fetch response status and report id
-    my ($response, $report_id) = ($output =~ /<start_task_response.*status="([0-9]+)"[^\<]+[\<].*report_id>([a-zA-Z0-9\-]+)/x);
-
-    # Scan task successfully started
-    if ( defined($response) && $response eq $RESPONSE_REQUEST_SUBMITTED ) {
+    my $doc = $self->_parse_response($output);
+    my $node = $doc && $doc->documentElement;
+    if ($node && $node->nodeName eq 'start_task_response' && ($node->getAttribute('status') // '') eq $RESPONSE_REQUEST_SUBMITTED) {
+        my ($report_id) = map { $_->textContent } $node->findnodes('./report_id');
         $logger->info("Scan task named $name successfully started");
         $self->setScanInfo($name, {report_id => $report_id, mac => $self->{_scanMac}, ip => $self->{_scanIp}, scan_id => $self->{_scanner_id}});
         $self->{'_status'} = $STATUS_STARTED;
@@ -333,13 +391,15 @@ create_task string creation.
 
 sub _get_task_string {
     my ($self, $name, $config_id, $target_id) = @_;
+    ($name, $config_id, $target_id) = map { $self->_xml_escape($_) } ($name, $config_id, $target_id);
+    my $alert_id = $self->_xml_escape($self->{_openvas_alertid});
 
     my $s = <<"EOF";
 <create_task>
   <name>$name</name>
   <config id=\"$config_id\"/>
   <target id=\"$target_id\"/>
-  <alert id=\"$self->{_openvas_alertid}\"/>
+  <alert id=\"$alert_id\"/>
 </create_task>
 EOF
     return $self->_to_single_line($s);

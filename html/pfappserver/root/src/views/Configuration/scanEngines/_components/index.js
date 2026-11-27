@@ -25,6 +25,7 @@ export {
   BaseFormGroupInput                        as FormGroupNessusClientpolicy,
   BaseFormGroupInput                        as FormGroupOpenvasAlertIdentifier,
   BaseFormGroupInput                        as FormGroupOpenvasConfigIdentifier,
+  BaseFormGroupInput                        as FormGroupOpenvasPortListIdentifier,
   BaseFormGroupInput                        as FormGroupOpenvasReportFormatIdentifier,
   BaseFormGroupOses                         as FormGroupOses,
   BaseFormGroupInputPassword                as FormGroupPassword,

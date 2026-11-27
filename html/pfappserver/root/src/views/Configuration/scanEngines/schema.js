@@ -43,6 +43,7 @@ export default (props) => {
     nessus_clientpolicy: yup.string().nullable().label(i18n.t('Policy')),
     openvas_alertid: yup.string().nullable().label('ID'),
     openvas_configid: yup.string().nullable().label('ID'),
+    openvas_portlistid: yup.string().nullable().label('ID'),
     openvas_reportformatid: yup.string().nullable().label('ID'),
     oses: schemaOses,
     password: yup.string().nullable().label(i18n.t('Password')),

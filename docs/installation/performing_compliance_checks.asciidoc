@@ -44,19 +44,28 @@ Please refer to the https://packetfence.org/bugs/view.php?id=1841[bug tracking s
 ===== Requirements
 
 
-First install OpenVAS along with XYZ and ABC in order to manage
-OpenVAS remotely via the `omp` command line.
+PacketFence manages OpenVAS (Greenbone Vulnerability Management, GVM 21.04 and
+later) through the GMP protocol using the `gvm-cli` command line tool from
+`gvm-tools`. The legacy `omp` client was removed from GVM and is no longer used.
+
+Install `gvm-tools` (for example `pip3 install gvm-tools` or the `gvm-tools`
+package of your distribution) on the PacketFence server so that `gvm-cli` is in
+the `PATH`. The `gvmd` daemon must be reachable from PacketFence, either:
+
+ * Over TLS: expose `gvmd` on port 9390 (`gvmd --listen=<ip> --port=9390`) and
+ enter its hostname or IP address and port in PacketFence.
+ * Through its unix socket when GVM runs on the PacketFence server: enter the
+ socket path (for example `/run/gvmd/gvmd.sock`) as the address in PacketFence
+ and make sure the user running the PacketFence services can access it.
 
 In order to validate proper connectivity from PacketFence to OpenVAS for remote
 management, execute the following command (replacing admin by the user to
 use for PacketFence to communicate with OpenVAS):
 
-  # omp -u admin -p 9390 -X "<get_version/>"
+  # gvm-cli --gmp-username admin --gmp-password PASSWORD tls --hostname OPENVAS_IP --port 9390 --xml "<get_version/>"
 
-The output of the above command should provide the version of OpenVAS.
-Otherwise, ensure all the necessary components are in place for management
-through the `omp` command line client and that PacketFence is able to
-communicate with OpenVAS on port 9390.
+The output of the above command should provide the version of the GMP protocol.
+Otherwise, ensure that PacketFence is able to communicate with OpenVAS on port 9390.
 
 ===== Configuring the alert
 
@@ -155,6 +164,7 @@ Specific to OpenVAS:
   Port of the service: port to connect (default 9390)
   Alert ID: the ID of the alert configuration on the OpenVAS server
   Scan config ID: the ID of the scanning configuration on the OpenVAS server
+  Port list ID: (optional) the ID of the port list to scan, see Configuration -> Port Lists
   Report format ID: the ID of the report format for the "CSV Results"
 
 

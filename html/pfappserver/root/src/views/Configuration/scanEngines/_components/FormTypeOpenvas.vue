@@ -23,7 +23,7 @@
 
     <form-group-port namespace="port"
                      :column-label="$i18n.t('Port of the service')"
-                     :text="$i18n.t('If you use an alternative port, please specify.')"
+                     :text="$i18n.t('Port of gvmd (GMP over TLS), 9390 by default. Ignored when a unix socket path is used as the address.')"
     />
 
     <form-group-openvas-alert-identifier namespace="openvas_alertid"
@@ -37,6 +37,11 @@
     <form-group-openvas-report-format-identifier namespace="openvas_reportformatid"
                                                  :column-label="$i18n.t('Report format ID')"
                                                  :text="$i18n.t(`ID of the 'CSV Results' report format on the OpenVAS server.`)"
+    />
+
+    <form-group-openvas-port-list-identifier namespace="openvas_portlistid"
+                                             :column-label="$i18n.t('Port list ID')"
+                                             :text="$i18n.t('Optional. ID of the port list to scan on the OpenVAS (GVM) server.')"
     />
 
     <form-group-categories namespace="categories"
@@ -86,6 +91,7 @@ import {
   FormGroupOses,
   FormGroupOpenvasAlertIdentifier,
   FormGroupOpenvasConfigIdentifier,
+  FormGroupOpenvasPortListIdentifier,
   FormGroupOpenvasReportFormatIdentifier,
   FormGroupPassword,
   FormGroupPreRegistration,
@@ -105,6 +111,7 @@ const components = {
   FormGroupOses,
   FormGroupOpenvasAlertIdentifier,
   FormGroupOpenvasConfigIdentifier,
+  FormGroupOpenvasPortListIdentifier,
   FormGroupOpenvasReportFormatIdentifier,
   FormGroupPassword,
   FormGroupPreRegistration,
