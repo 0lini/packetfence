@@ -1,0 +1,31 @@
+# Extreme Networks Fabric Engine (formerly VOSS), Universal Switch hardware
+# targeted at Fabric Engine 9.4.2
+# - data VLAN (untagged) assigned with Extreme-Dynamic-Client-Assignment
+# - ISID computed from the VLAN ID: 1201 followed by the VLAN ID padded to 4 digits
+#   (VLAN 1 => 12010001, VLAN 1005 => 12011005)
+# - voice VLAN (tagged) handled like the HPE/Aruba templates
+# Not yet verified on a switch:
+# - Extreme-Dynamic-Client-Assignment needs a dictionary entry (vendor 1916)
+# - the separator between key/value pairs is assumed to be a comma
+# - Egress-VLAN-Name (RFC 4675) support for the voice VLAN
+description = Extreme Fabric Engine
+radiusDisconnect = disconnect
+
+acceptVlan = <<EOT
+Extreme-Dynamic-Client-Assignment = create=vlan,pv=$vlan,vni=1201${substr(join("", "0000", $vlan), -4, 4)}
+EOT
+
+reject = <<EOT
+Reply-Message = This node is not allowed to use this service
+EOT
+
+disconnect = <<EOT
+Calling-Station-Id = ${macToEUI48($mac)}
+User-Name = $last_accounting.username
+NAS-IP-Address = $disconnectIp
+Acct-Session-Id = $last_accounting.acctsessionid
+EOT
+
+voip = <<EOT
+Egress-VLAN-Name = 1${switch._voiceRole}
+EOT
