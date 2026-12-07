@@ -1148,6 +1148,10 @@ type PfConfSwitch struct {
 	CliEnablePwd pfcrypt.CryptString `json:"cliEnablePwd"`
 	CliTransport string              `json:"cliTransport"`
 
+	// TACACS+
+	TacacsAccess string              `json:"tacacsAccess"`
+	TacacsSecret pfcrypt.CryptString `json:"tacacsSecret"`
+
 	// Web Services
 	WsTransport         string              `json:"wsTransport"`
 	WsVerifyCertificate string              `json:"wsVerifyCertificate"`
@@ -1174,6 +1178,63 @@ type PfConfSwitch struct {
 	DeauthOnPrevious         string        `json:"deauthOnPrevious"`
 	HostMode                 string        `json:"host_mode"`
 	Uplink                   []string      `json:"uplink"`
+}
+
+// PfConfTacacs is the tacacs section of pf.conf
+type PfConfTacacs struct {
+	StructConfig
+	PfconfigMethod        string `val:"hash_element"`
+	PfconfigNS            string `val:"config::Pf"`
+	PfconfigHashNS        string `val:"tacacs"`
+	Port                  string `json:"port"`
+	TLS                   string `json:"tls"`
+	TLSPort               string `json:"tls_port"`
+	TLSCert               string `json:"tls_cert"`
+	TLSKey                string `json:"tls_key"`
+	TLSClientCA           string `json:"tls_client_ca"`
+	AuthorizationCacheTTL string `json:"authorization_cache_ttl"`
+	LoginTimeout          string `json:"login_timeout"`
+	IdleTimeout           string `json:"idle_timeout"`
+	AuditLog              string `json:"audit_log"`
+	SyslogServer          string `json:"syslog_server"`
+	SyslogProtocol        string `json:"syslog_protocol"`
+}
+
+// TacacsClient is a network device allowed to talk to pftacacs.
+// ID is the switches.conf section, an IP address or a CIDR.
+type TacacsClient struct {
+	ID          string              `json:"id"`
+	Secret      pfcrypt.CryptString `json:"secret"`
+	Group       string              `json:"group"`
+	Type        string              `json:"type"`
+	Description string              `json:"description"`
+}
+
+// TacacsClients is the list of the switches that have TACACS+ enabled
+type TacacsClients struct {
+	StructConfig
+	PfconfigMethod          string `val:"element"`
+	PfconfigNS              string `val:"resource::tacacs_clients"`
+	PfconfigDecodeInElement string `val:"yes"`
+	Element                 []TacacsClient
+}
+
+// TacacsProfile is a section of tacacs_profiles.conf
+type TacacsProfile struct {
+	Description    string   `json:"description"`
+	PrivilegeLevel int      `json:"privilege_level"`
+	DefaultAction  string   `json:"default_action"`
+	Attributes     []string `json:"attributes"`
+	Commands       []string `json:"commands"`
+}
+
+// TacacsProfiles is the content of tacacs_profiles.conf
+type TacacsProfiles struct {
+	StructConfig
+	PfconfigMethod          string `val:"element"`
+	PfconfigNS              string `val:"config::TacacsProfiles"`
+	PfconfigDecodeInElement string `val:"yes"`
+	Element                 map[string]TacacsProfile
 }
 
 // PfSwitch struct that will help when fetching multiple switch config from config::Switch
