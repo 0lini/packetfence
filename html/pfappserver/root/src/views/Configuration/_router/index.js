@@ -10,6 +10,7 @@ import SourcesRoutes from '../sources/_router'
 import SwitchesRoutes from '../switches/_router'
 import SwitchGroupsRoutes from '../switchGroups/_router'
 import DiscoverNetworkDevicesRoutes from '../discoverNetworkDevices/_router'
+import TacacsRoutes from '../tacacs/_router'
 import ConnectionProfilesRoutes from '../connectionProfiles/_router'
 
 /* Compliance */
@@ -104,6 +105,7 @@ const route = {
     ...SwitchesRoutes,
     ...SwitchGroupsRoutes,
     ...DiscoverNetworkDevicesRoutes,
+    ...TacacsRoutes,
     ...ConnectionProfilesRoutes,
 
     /**

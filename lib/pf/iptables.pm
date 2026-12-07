@@ -68,6 +68,7 @@ BEGIN {
     iptables_pfdhcp_rules
     iptables_pfdns_rules
     iptables_pfipset_rules
+    iptables_pftacacs_rules
     iptables_proxysql_rules
     iptables_radiusd_acct_rules
     iptables_radiusd_auth_rules
@@ -371,6 +372,7 @@ sub iptables_services_rules {
       packetfence-pfdhcp.service
       packetfence-pfdns.service
       packetfence-pfipset.service
+      packetfence-pftacacs.service
       packetfence-pfudpproxy.service
       packetfence-proxysql.service
       packetfence-radiusd-acct.service
@@ -405,6 +407,7 @@ sub iptables_services_rules {
         case "packetfence-pfdhcp.service"                { iptables_pfdhcp_rules($action); }
         case "packetfence-pfdns.service"                 { iptables_pfdns_rules($action); }
         case "packetfence-pfipset.service"               { iptables_pfipset_rules($action); }
+        case "packetfence-pftacacs.service"              { iptables_pftacacs_rules($action); }
         case "packetfence-pfudpproxy.service"            { iptables_pfudpproxy_rules($action); }
         case "packetfence-proxysql.service"              { iptables_proxysql_rules($action); }
         case "packetfence-radiusd-acct.service"          { iptables_radiusd_acct_rules($action); }
@@ -873,6 +876,42 @@ sub iptables_pfacct_rules {
             my $tint = $radius_interface->tag("int");
             util_safe_push( "-i $tint -p udp -m udp --dport 1813 -j ACCEPT", $chains->{'filter'}{'INPUT'} );
             util_safe_push( "-i $tint -p udp -m udp --dport 1823 -j ACCEPT", $chains->{'filter'}{'INPUT'} ) if ($cluster_enabled);
+        }
+        util_create_service_rules($chains);
+    } else {
+        $logger->warn("Service $service_name: Radius Ints are not set.");
+    }
+}
+
+=item iptables_pftacacs_rules
+
+Iptable rules for pftacacs service
+
+The network devices reach the TACACS+ server on the same interfaces as RADIUS
+(the management interface and the ones with the radius additional listening
+daemon), on the TCP ports of the tacacs section of pf.conf.
+
+=cut
+
+sub iptables_pftacacs_rules {
+    my $service_name = "pftacacs_rules";
+    my $action = shift;
+    if ( $action eq "REMOVE" ) {
+       return util_remove_service_rules($service_name);
+    }
+    my $logger = get_logger();
+    if ( @radius_ints ) {
+        my $chains = util_create_chains();
+        $chains->{name} = $service_name;
+        my @ports = ( $Config{'tacacs'}{'port'} || 49 );
+        if ( isenabled($Config{'tacacs'}{'tls'}) ) {
+            push @ports, ( $Config{'tacacs'}{'tls_port'} || 300 );
+        }
+        foreach my $radius_interface ( @radius_ints ) {
+            my $tint = $radius_interface->tag("int");
+            foreach my $port ( @ports ) {
+                util_safe_push( "-i $tint -p tcp -m tcp --dport $port -j ACCEPT", $chains->{'filter'}{'INPUT'} );
+            }
         }
         util_create_service_rules($chains);
     } else {

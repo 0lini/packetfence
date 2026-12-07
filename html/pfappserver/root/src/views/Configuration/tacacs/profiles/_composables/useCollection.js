@@ -1,0 +1,93 @@
+import { computed, toRefs } from '@vue/composition-api'
+import i18n from '@/utils/locale'
+
+export const useItemTitle = (props) => {
+  const {
+    id,
+    isClone,
+    isNew
+  } = toRefs(props)
+  return computed(() => {
+    switch (true) {
+      case !isNew.value && !isClone.value:
+        return i18n.t('TACACS+ Profile <code>{id}</code>', { id: id.value })
+      case isClone.value:
+        return i18n.t('Clone TACACS+ Profile <code>{id}</code>', { id: id.value })
+      default:
+        return i18n.t('New TACACS+ Profile')
+    }
+  })
+}
+
+export { useRouter } from '../_router'
+
+export { useStore } from '../_store'
+
+import { pfSearchConditionType as conditionType } from '@/globals/pfSearch'
+import makeSearch from '@/store/factory/search'
+import api from '../_api'
+export const useSearch = makeSearch('tacacsProfiles', {
+  api,
+  columns: [
+    {
+      key: 'selected',
+      thStyle: 'width: 40px;', tdClass: 'text-center',
+      locked: true
+    },
+    {
+      key: 'id',
+      label: 'Identifier', // i18n defer
+      required: true,
+      searchable: true,
+      sortable: true,
+      visible: true
+    },
+    {
+      key: 'description',
+      label: 'Description', // i18n defer
+      searchable: true,
+      sortable: true,
+      visible: true
+    },
+    {
+      key: 'privilege_level',
+      label: 'Privilege level', // i18n defer
+      sortable: true,
+      visible: true
+    },
+    {
+      key: 'default_action',
+      label: 'Default action for commands', // i18n defer
+      sortable: true,
+      visible: true
+    },
+    {
+      key: 'buttons',
+      class: 'text-right p-0',
+      locked: true
+    }
+  ],
+  fields: [
+    {
+      value: 'id',
+      text: i18n.t('Identifier'),
+      types: [conditionType.SUBSTRING]
+    },
+    {
+      value: 'description',
+      text: i18n.t('Description'),
+      types: [conditionType.SUBSTRING]
+    },
+    {
+      value: 'privilege_level',
+      text: i18n.t('Privilege level'),
+      types: [conditionType.SUBSTRING]
+    },
+    {
+      value: 'default_action',
+      text: i18n.t('Default action for commands'),
+      types: [conditionType.SUBSTRING]
+    }
+  ],
+  sortBy: 'id'
+})

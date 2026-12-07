@@ -156,7 +156,7 @@ Constants related to actions rules.
 
 package Actions;
 
-=item MARK_AS_SPONSOR, SET_ACCESS_LEVEL, SET_ROLE, SET_ACCESS_DURATION, SET_ACCESS_DURATIONS, SET_UNREG_DATE SET_TIME_BALANCE, SET_BANDWIDTH_BALANCE, SET_ROLE_FROM_SOURCE, TRIGGER_RADIUS_MFA, TRIGGER_PORTAL_MFA
+=item MARK_AS_SPONSOR, SET_ACCESS_LEVEL, SET_ROLE, SET_ACCESS_DURATION, SET_ACCESS_DURATIONS, SET_UNREG_DATE SET_TIME_BALANCE, SET_BANDWIDTH_BALANCE, SET_ROLE_FROM_SOURCE, TRIGGER_RADIUS_MFA, TRIGGER_PORTAL_MFA, SET_TACACS_PROFILE
 
 Available actions
 
@@ -174,6 +174,7 @@ Readonly::Scalar our $SET_TIME_BALANCE => "set_time_balance";
 Readonly::Scalar our $SET_BANDWIDTH_BALANCE => "set_bandwidth_balance";
 Readonly::Scalar our $TRIGGER_RADIUS_MFA => "trigger_radius_mfa";
 Readonly::Scalar our $TRIGGER_PORTAL_MFA => "trigger_portal_mfa";
+Readonly::Scalar our $SET_TACACS_PROFILE => "set_tacacs_profile";
 
 =item ACTIONS
 
@@ -183,7 +184,7 @@ List of available actions
 
 Readonly::Hash our %ACTIONS => (
     $Rules::AUTH    => [ $SET_ROLE, $SET_ROLE_ON_NOT_FOUND, $SET_ROLE_FROM_SOURCE, $SET_ACCESS_DURATION, $SET_UNREG_DATE, $SET_TIME_BALANCE, $SET_BANDWIDTH_BALANCE, $TRIGGER_RADIUS_MFA, $TRIGGER_PORTAL_MFA ],
-    $Rules::ADMIN   => [ $SET_ACCESS_LEVEL, $MARK_AS_SPONSOR, $SET_ACCESS_DURATIONS ],
+    $Rules::ADMIN   => [ $SET_ACCESS_LEVEL, $MARK_AS_SPONSOR, $SET_ACCESS_DURATIONS, $SET_TACACS_PROFILE ],
 );
 
 Readonly::Hash our %ACTION_CLASS_TO_TYPE => (
@@ -200,6 +201,7 @@ Readonly::Hash our %ACTION_CLASS_TO_TYPE => (
     $SET_ACCESS_LEVEL       => $Rules::ADMIN,
     $MARK_AS_SPONSOR        => $Rules::ADMIN,
     $SET_ACCESS_DURATIONS   => $Rules::ADMIN,
+    $SET_TACACS_PROFILE     => $Rules::ADMIN,
 );
 
 Readonly::Hash our %ALLOWED_ACTIONS => (
@@ -220,6 +222,7 @@ Readonly::Hash our %ALLOWED_ACTIONS => (
     $SET_ROLE_FROM_SOURCE            => {$SET_ROLE_FROM_SOURCE            => 1},
     $TRIGGER_RADIUS_MFA              => {$TRIGGER_RADIUS_MFA              => 1},
     $TRIGGER_PORTAL_MFA              => {$TRIGGER_PORTAL_MFA              => 1},
+    $SET_TACACS_PROFILE              => {$SET_TACACS_PROFILE              => 1},
 );
 
 Readonly::Hash our %MAPPED_ACTIONS => (
@@ -234,6 +237,7 @@ Readonly::Hash our %MAPPED_ACTIONS => (
     $SET_ROLE_FROM_SOURCE   => $SET_ROLE_FROM_SOURCE,
     $TRIGGER_RADIUS_MFA     => $TRIGGER_RADIUS_MFA,
     $TRIGGER_PORTAL_MFA     => $TRIGGER_PORTAL_MFA,
+    $SET_TACACS_PROFILE     => $SET_TACACS_PROFILE,
 );
 
 =back

@@ -161,6 +161,7 @@ type PfConfServices struct {
 	NetFlowProcessor     string `json:"netflow_processor"`
 	MysqlProbe           string `json:"mysql-probe"`
 	Pfacct               string `json:"pfacct"`
+	Pftacacs             string `json:"pftacacs"`
 	Pfdhcp               string `json:"pfdhcp"`
 	Pfdhcplistener       string `json:"pfdhcplistener"`
 	Pfdns                string `json:"pfdns"`

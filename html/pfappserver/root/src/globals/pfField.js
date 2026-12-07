@@ -58,6 +58,7 @@ export const pfFieldType = {
   SSID:                                'ssid',
   SWITCHE:                             'switche',
   SWITCH_GROUP:                        'switch_group',
+  TACACS_PROFILE:                      'tacacs_profile',
   TIME_PERIOD:                         'time_period',
   TIME:                                'time',
 }
@@ -102,6 +103,7 @@ export const pfFieldTypeComponent = {
   [pfFieldType.SSID]:                    pfComponentType.SELECTONE,
   [pfFieldType.SWITCHE]:                 pfComponentType.SELECTONE,
   [pfFieldType.SWITCH_GROUP]:            pfComponentType.SELECTONE,
+  [pfFieldType.TACACS_PROFILE]:          pfComponentType.SELECTONE,
   [pfFieldType.TIME]:                    pfComponentType.TIME,
   [pfFieldType.TIME_BALANCE]:            pfComponentType.SELECTONE,
   [pfFieldType.TIME_PERIOD]:             pfComponentType.SUBSTRING,
@@ -349,6 +351,9 @@ export const pfFieldTypeValues = {
 
   [pfFieldType.SWITCH_GROUP]: () =>
     store.dispatch('config/getSwitchGroups').then(() => store.getters['config/switchGroupsList']),
+
+  [pfFieldType.TACACS_PROFILE]: () =>
+    store.dispatch('config/getTacacsProfiles').then(() => store.getters['config/tacacsProfilesList']),
 
   [pfFieldType.TIME_BALANCE]: () =>
     store.dispatch('config/getBaseGuestsAdminRegistration').then(() => {

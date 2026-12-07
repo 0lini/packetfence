@@ -720,6 +720,17 @@ pfacct=enabled
 # Location of the pfacct binary.
 pfacct_binary=/usr/local/pf/sbin/pfacct
 
+# services.pftacacs
+#
+# Should pftacacs be managed by PacketFence?
+# pftacacs is the TACACS+ server used to administer the network devices.
+pftacacs=disabled
+#
+# services.pftacacs_binary
+#
+# Location of the pftacacs binary.
+pftacacs_binary=/usr/local/pf/sbin/pftacacs
+
 #
 # services.api-frontend
 #
@@ -1665,6 +1676,78 @@ host=
 email=
 password=
 token=
+
+[tacacs]
+#
+# tacacs.port
+#
+# TCP port pftacacs listens on for TACACS+ with shared secret obfuscation.
+# Requires a restart of pftacacs to be effective.
+port=49
+#
+# tacacs.tls
+#
+# Should pftacacs also listen for TACACS+ over TLS 1.3 (RFC 9887)?
+# Requires a restart of pftacacs to be effective.
+tls=disabled
+#
+# tacacs.tls_port
+#
+# TCP port pftacacs listens on for TACACS+ over TLS.
+# Requires a restart of pftacacs to be effective.
+tls_port=300
+#
+# tacacs.tls_cert
+#
+# Path to the PEM certificate presented to the devices using TACACS+ over TLS.
+# It must be located in /usr/local/pf/conf/ssl.
+tls_cert=/usr/local/pf/conf/ssl/server.crt
+#
+# tacacs.tls_key
+#
+# Path to the PEM private key of tacacs.tls_cert.
+# It must be located in /usr/local/pf/conf/ssl.
+tls_key=/usr/local/pf/conf/ssl/server.key
+#
+# tacacs.tls_client_ca
+#
+# Path to a PEM CA bundle. When set, the devices using TACACS+ over TLS must
+# present a certificate signed by one of its CA.
+# It must be located in /usr/local/pf/conf/ssl.
+tls_client_ca=
+#
+# tacacs.authorization_cache_ttl
+#
+# Number of seconds the profile matched for a user on a device is remembered.
+# 0 disables the cache.
+authorization_cache_ttl=300
+#
+# tacacs.login_timeout
+#
+# Number of seconds pftacacs waits for the device or the user during a session.
+login_timeout=60
+#
+# tacacs.idle_timeout
+#
+# Number of seconds an idle connection in single connection mode is kept open.
+idle_timeout=300
+#
+# tacacs.audit_log
+#
+# Save the authentication, authorization and accounting records in the
+# tacacs_audit_log table.
+audit_log=enabled
+#
+# tacacs.syslog_server
+#
+# host:port of a syslog server receiving a copy of the audit records.
+# Leave empty to disable.
+syslog_server=
+#
+# tacacs.syslog_protocol
+#
+# Protocol used to reach tacacs.syslog_server, udp or tcp.
+syslog_protocol=udp
 
 [pfdns_connector]
 pfdns_connector_server=[% ENV.env_or_default("PFDNS_CONNECTOR_HOST_PORT", "%mgmtip%:5353") %]

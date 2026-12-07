@@ -970,6 +970,40 @@ const actions = {
       throw err
     })
   },
+  getTacacs: ({ state, commit }) => {
+    if (state.cache['tacacs']) {
+      return Promise.resolve(state.cache['tacacs']).then(cache => JSON.parse(JSON.stringify(cache)))
+    }
+    commit('ITEM_REQUEST')
+    return api.base('tacacs').then(item => {
+      commit('ITEM_REPLACED', item)
+      return JSON.parse(JSON.stringify(item))
+    }).catch((err) => {
+      commit('ITEM_ERROR', err.response)
+      throw err
+    })
+  },
+  optionsTacacs: ({ commit }) => {
+    commit('ITEM_REQUEST')
+    return api.baseOptions('tacacs').then(response => {
+      commit('ITEM_SUCCESS')
+      return response
+    }).catch((err) => {
+      commit('ITEM_ERROR', err.response)
+      throw err
+    })
+  },
+  updateTacacs: ({ commit }, data) => {
+    commit('ITEM_REQUEST')
+    data.id = 'tacacs'
+    return api.updateBase(data).then(response => {
+      commit('ITEM_REPLACED', data)
+      return response
+    }).catch(err => {
+      commit('ITEM_ERROR', err.response)
+      throw err
+    })
+  },
   getWebServices: ({ state, commit }) => {
     if (state.cache['webservices']) {
       return Promise.resolve(state.cache['webservices']).then(cache => JSON.parse(JSON.stringify(cache)))

@@ -126,6 +126,11 @@ export const pfActions = {
     text: 'Role from source', // i18n defer
     types: [fieldType.SELECTONE]
   },
+  set_tacacs_profile: {
+    value: 'set_tacacs_profile',
+    text: 'TACACS+ Profile', // i18n defer
+    types: [fieldType.TACACS_PROFILE]
+  },
   set_time_balance: {
     value: 'set_time_balance',
     text: 'Time balance', // i18n defer

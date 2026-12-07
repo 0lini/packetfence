@@ -76,6 +76,7 @@ sbin/pfdhcp
 sbin/pfdns
 sbin/pfstats
 sbin/pfacct
+sbin/pftacacs
 sbin/pfcron
 sbin/pfqueue-go
 sbin/pfudpproxy
@@ -120,6 +121,7 @@ conf/self_service.conf
 conf/pki_provider.conf
 conf/authentication.conf
 conf/floating_network_device.conf
+conf/tacacs_profiles.conf
 conf/guest-managers.conf
 conf/passthrough.lua.tt
 conf/passthrough_admin.lua.tt

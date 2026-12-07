@@ -36,6 +36,7 @@ our %ALLOWED_SECTIONS = (
     fingerbank_device_change      => undef,
     radius_configuration          => undef,
     fleetdm                       => undef,
+    tacacs                        => undef,
 );
 
 =head1 AUTHOR

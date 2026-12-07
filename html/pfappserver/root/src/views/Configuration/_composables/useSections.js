@@ -24,6 +24,12 @@ export const useSections = () => {
             { name: i18n.t('Discover'), path: '/configuration/discover_network_devices', can: 'read system' }
           ]
         },
+        { name: i18n.t('TACACS+'),
+          items: [
+            { name: i18n.t('General'), path: '/configuration/tacacs/general' },
+            { name: i18n.t('Profiles'), path: '/configuration/tacacs/profiles', saveSearchNamespace: 'tacacsProfiles' }
+          ]
+        },
         { name: i18n.t('Connection Profiles'), path: '/configuration/connection_profiles', saveSearchNamespace: 'connectionProfiles' }
       ]
     },

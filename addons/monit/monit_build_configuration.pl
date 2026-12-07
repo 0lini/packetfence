@@ -148,6 +148,8 @@ sub generate_specific_configurations {
             SERVICE_BIN         => $service_bin,
             ACTIVE_ACTIVE       => (any { $_ eq 'active-active' } @configurations),
             FINGERBANK_ENABLED  => $fingerbank_enabled,
+            PFTACACS_ENABLED    => (($Config{services}{pftacacs} // '') =~ /^\s*(y|yes|true|enable|enabled|1)\s*$/i ? 1 : 0),
+            PFTACACS_PORT       => ($Config{tacacs}{port} || 49),
         };
         $tt->process($template_file, $vars, $destination_file) or die $tt->error();
     }

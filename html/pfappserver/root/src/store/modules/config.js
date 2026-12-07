@@ -246,6 +246,9 @@ const api = {
   getSyslogForwarders () {
     return apiCall({ url: 'config/syslog_forwarders', method: 'get' })
   },
+  getTacacsProfiles () {
+    return apiPerl.getAll('config/tacacs_profiles')
+  },
   getEventHandlers () {
     return apiCall({ url: 'config/event_handlers', method: 'get' })
   },
@@ -401,6 +404,8 @@ const initialState = () => { // set intitial states to `false` (not `[]` or `{}`
     switchTemplatesStatus: '',
     switches: false,
     switchesStatus: '',
+    tacacsProfiles: false,
+    tacacsProfilesStatus: '',
     syslogForwarders: false,
     syslogForwardersStatus: '',
     eventHandlers: false,
@@ -633,6 +638,9 @@ const getters = {
   isLoadingSyslogForwarders: state => {
     return state.syslogForwardersStatus === types.LOADING
   },
+  isLoadingTacacsProfiles: state => {
+    return state.tacacsProfilesStatus === types.LOADING
+  },
   isLoadingEventHandlers: state => {
     return state.eventHandlersStatus === types.LOADING
   },
@@ -651,6 +659,12 @@ const getters = {
     if (!state.adminRoles) return []
     return state.adminRoles.map((item) => {
       return { value: item.id, text: item.id }
+    })
+  },
+  tacacsProfilesList: state => {
+    if (!state.tacacsProfiles) return []
+    return state.tacacsProfiles.map((item) => {
+      return { value: item.id, text: ((item.description) ? `${item.id} - ${item.description}` : `${item.id}`) }
     })
   },
   domainsList: state => {
@@ -1766,6 +1780,34 @@ const actions = {
       return Promise.resolve(state.switchTemplates)
     }
   },
+  getTacacsProfiles: ({ state, getters, commit }) => {
+    if (getters.isLoadingTacacsProfiles) {
+      return Promise.resolve(state.tacacsProfiles)
+    }
+    if (acl.$can('read', 'switches')) { // TACACS+ profiles are guarded by the SWITCHES admin role
+      if (!state.tacacsProfiles) {
+        commit('TACACS_PROFILES_REQUEST')
+        return api.getTacacsProfiles().then(response => {
+          commit('TACACS_PROFILES_UPDATED', response.data.items)
+          return state.tacacsProfiles
+        }).catch((err) => {
+          commit('TACACS_PROFILES_ERROR', err)
+          throw err
+        })
+      } else {
+        return Promise.resolve(state.tacacsProfiles)
+      }
+    } else {
+      commit('TACACS_PROFILES_UPDATED', [])
+      return state.tacacsProfiles
+    }
+  },
+  resetTacacsProfiles: ({ state, getters, commit, dispatch }) => {
+    if (!getters.isLoadingTacacsProfiles && state.tacacsProfiles) {
+      commit('TACACS_PROFILES_UPDATED', false)
+      dispatch('getTacacsProfiles')
+    }
+  },
   getSyslogForwarders: ({ state, getters, commit }) => {
     if (getters.isLoadingSyslogForwarders) {
       return Promise.resolve(state.syslogForwarders)
@@ -2335,6 +2377,16 @@ const mutations = {
   },
   SWITCH_TEMPLATES_ERROR: (state) => {
     state.switchTemplatesStatus = types.ERROR
+  },
+  TACACS_PROFILES_REQUEST: (state) => {
+    state.tacacsProfilesStatus = types.LOADING
+  },
+  TACACS_PROFILES_UPDATED: (state, tacacsProfiles) => {
+    state.tacacsProfiles = tacacsProfiles
+    state.tacacsProfilesStatus = types.SUCCESS
+  },
+  TACACS_PROFILES_ERROR: (state) => {
+    state.tacacsProfilesStatus = types.ERROR
   },
   SYSLOG_FORWARDERS_REQUEST: (state) => {
     state.syslogForwardersStatus = types.LOADING

@@ -214,7 +214,7 @@ const actions = {
     return api.login(user).then(response => {
       const token = response.data.token
       return dispatch('update', token).then(() => {
-        const hasAccess = ['reports', 'services', 'radius_log', 'dhcp_option_82', 'dns_log', 'admin_api_audit_log', 'nodes', 'users', 'configuration_main'].find(target => {
+        const hasAccess = ['reports', 'services', 'radius_log', 'tacacs_log', 'dhcp_option_82', 'dns_log', 'admin_api_audit_log', 'nodes', 'users', 'configuration_main'].find(target => {
           return acl.$can('read', target)
         })
         if (hasAccess) {

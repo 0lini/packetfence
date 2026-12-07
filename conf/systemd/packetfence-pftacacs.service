@@ -1,0 +1,23 @@
+# Copyright (C) Inverse inc.
+[Unit]
+Description=PacketFence TACACS+ Server Daemon
+Wants=packetfence-base.target packetfence-config.service packetfence-iptables.service
+After=packetfence-base.target packetfence-config.service packetfence-iptables.service
+
+[Service]
+Type=notify
+TimeoutStopSec=60
+NotifyAccess=all
+Environment=LOG_LEVEL=INFO
+ExecStartPre=/bin/perl -I/usr/local/pf/lib -I/usr/local/pf/lib_perl/lib/perl5 '-Mpf::services::manager::pftacacs' -e 'pf::services::manager::pftacacs->new()->generateConfig()'
+ExecStart=/usr/local/pf/sbin/pftacacs-docker-wrapper
+ExecStop=/bin/bash -c "docker stop pftacacs ; echo Stopped"
+Restart=on-failure
+Slice=packetfence.slice
+PIDFile=/usr/local/pf/var/run/pftacacs-systemd-notify.pid
+# iptables rules
+ExecStartPost=/bin/perl -I/usr/local/pf/lib -I/usr/local/pf/lib_perl/lib/perl5/ -Mpf::iptables -Mpf::config -e 'pf::iptables::iptables_pftacacs_rules("add")'
+ExecStopPost=/bin/perl -I/usr/local/pf/lib -I/usr/local/pf/lib_perl/lib/perl5/ -Mpf::iptables -Mpf::config -e 'pf::iptables::iptables_pftacacs_rules("REMOVE")'
+
+[Install]
+WantedBy=packetfence.target

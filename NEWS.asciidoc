@@ -27,6 +27,7 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
 
 === New Features
 
+  - TACACS+ server — new `pftacacs` service (disabled by default) for administrator logins on network devices, with per command authorization and accounting. Devices are enabled per switch or switch group (`tacacsAccess`, `tacacsSecret`), administration rules give a TACACS+ profile to the users (`set_tacacs_profile`), and every request is saved in the TACACS+ audit log. Supports TLS 1.3, single connection mode and multi-factor authentication
   - Per-switch port host mode — new `host_mode` on switches and switch groups (`single-host`, `multi-host`, `multi-auth`, `multi-domain`); `multi-auth` keeps one locationlog entry and one CoA/Disconnect per endpoint, so access re-evaluation works on shared ports. Replaces the no-op `advanced.multihost` (#9400)
   - MySQL 8.4 / Cloud SQL support (#9338)
   - Firewall SSO for VPN sessions (#9386)

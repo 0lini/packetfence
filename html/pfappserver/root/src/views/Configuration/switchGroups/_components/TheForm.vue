@@ -464,6 +464,19 @@
         />
 
       </base-form-tab>
+      <base-form-tab :title="$i18n.t('TACACS+')">
+
+        <form-group-tacacs-access namespace="tacacsAccess"
+                                  :column-label="$i18n.t('TACACS+ Access Enabled')"
+                                  :text="$i18n.t('Allow this device to use PacketFence as its TACACS+ server for administrator logins, command authorization and accounting.')"
+        />
+
+        <form-group-tacacs-secret namespace="tacacsSecret"
+                                  :column-label="$i18n.t('TACACS+ Shared Secret')"
+                                  :text="$i18n.t('Shared secret configured on the device for TACACS+. A device without a secret can only connect over TLS with a client certificate.')"
+        />
+
+      </base-form-tab>
       <base-form-tab :title="$i18n.t('SNMP')">
 
         <form-group-use-snmp namespace="useSNMP"
@@ -771,6 +784,8 @@ import {
   FormGroupSnmpUserNameRead,
   FormGroupSnmpVersion,
   FormGroupSnmpVersionTrap,
+  FormGroupTacacsAccess,
+  FormGroupTacacsSecret,
   FormGroupUseSnmp,
   FormGroupToggleAccessListMap,
   FormGroupToggleRoleMap,
@@ -863,6 +878,8 @@ const components = {
   FormGroupSnmpUserNameRead,
   FormGroupSnmpVersion,
   FormGroupSnmpVersionTrap,
+  FormGroupTacacsAccess,
+  FormGroupTacacsSecret,
   FormGroupUseSnmp,
   FormGroupToggleAccessListMap,
   FormGroupToggleRoleMap,

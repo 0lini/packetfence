@@ -734,6 +734,7 @@ variables:
   - httpd.portal
   - api-frontend
   - pfacct
+  - pftacacs
   - pfcmd
   - pfqueue
   - httpd.aaa

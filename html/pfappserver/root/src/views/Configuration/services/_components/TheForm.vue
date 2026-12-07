@@ -204,6 +204,13 @@
                         disabled-value="disabled"
     />
 
+    <form-group-pftacacs namespace="pftacacs"
+                         column-label="pftacacs"
+                         :text="$i18n.t(`Should pftacacs be started?`)"
+                         enabled-value="enabled"
+                         disabled-value="disabled"
+    />
+
     <form-group-pfudpproxy namespace="pfudpproxy"
                            column-label="pfudpproxy"
                            :text="$i18n.t('Should pfudpproxy be managed by PacketFence? This is a UDP reverse proxy for NetFlow/sFlow/IPFIX in cluster mode.')"
@@ -339,6 +346,7 @@ import {
   FormGroupPfqueueGo,
   FormGroupPfsso,
   FormGroupPfstats,
+  FormGroupPftacacs,
   FormGroupPfudpproxy,
   FormGroupProxysql,
   FormGroupRadiusd,
@@ -387,6 +395,7 @@ const components = {
   FormGroupPfqueueGo,
   FormGroupPfsso,
   FormGroupPfstats,
+  FormGroupPftacacs,
   FormGroupPfudpproxy,
   FormGroupProxysql,
   FormGroupRadiusd,

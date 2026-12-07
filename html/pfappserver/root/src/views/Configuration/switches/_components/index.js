@@ -72,6 +72,8 @@ export {
   BaseFormGroupInput                      as FormGroupSnmpUserNameRead,
   BaseFormGroupChosenOne                  as FormGroupSnmpVersion,
   BaseFormGroupChosenOne                  as FormGroupSnmpVersionTrap,
+  BaseFormGroupToggleNYDefault            as FormGroupTacacsAccess,
+  BaseFormGroupInputPassword              as FormGroupTacacsSecret,
   BaseFormGroupToggleNYDefault            as FormGroupUseSnmp,
   BaseFormGroupType                       as FormGroupType,
   BaseFormGroupInput                      as FormGroupUplink,

@@ -352,6 +352,7 @@ sub setup_api_v1_crud_routes {
     $self->setup_api_v1_auth_logs_routes($root);
     $self->setup_api_v1_radius_audit_logs_routes($root);
     $self->setup_api_v1_dns_audit_logs_routes($root);
+    $self->setup_api_v1_tacacs_audit_logs_routes($root);
     $self->setup_api_v1_admin_api_audit_logs_routes($root);
     $self->setup_api_v1_wrix_locations_routes($root);
     $self->setup_api_v1_security_events_routes($root);
@@ -405,6 +406,7 @@ sub setup_api_v1_config_routes {
     $self->setup_api_v1_config_clouds_routes($root);
     $self->setup_api_v1_config_firewalls_routes($root);
     $self->setup_api_v1_config_floating_devices_routes($root);
+    $self->setup_api_v1_config_tacacs_profiles_routes($root);
     $self->setup_api_v1_config_kafka_routes($root);
     $self->setup_api_v1_config_maintenance_tasks_routes($root);
     $self->setup_api_v1_config_network_behavior_policies_routes($root);
@@ -572,6 +574,25 @@ sub setup_api_v1_radius_audit_logs_routes {
         "RadiusAuditLogs",
         "/radius_audit_logs",
         "/radius_audit_log/#radius_audit_log_id",
+    );
+
+    return ($collection_route, $resource_route);
+}
+
+=head2 setup_api_v1_tacacs_audit_logs_routes
+
+setup_api_v1_tacacs_audit_logs_routes
+
+=cut
+
+sub setup_api_v1_tacacs_audit_logs_routes {
+    my ($self, $root) = @_;
+    my ($collection_route, $resource_route) =
+      $self->setup_api_v1_std_crud_routes(
+        $root,
+        "TacacsAuditLogs",
+        "/tacacs_audit_logs",
+        "/tacacs_audit_log/#tacacs_audit_log_id",
     );
 
     return ($collection_route, $resource_route);
@@ -1160,6 +1181,26 @@ sub setup_api_v1_config_domains_routes {
     return ($collection_route, $resource_route);
 }
 
+
+=head2 setup_api_v1_config_tacacs_profiles_routes
+
+ setup_api_v1_config_tacacs_profiles_routes
+
+=cut
+
+sub setup_api_v1_config_tacacs_profiles_routes {
+    my ( $self, $root ) = @_;
+    my ( $collection_route, $resource_route ) =
+      $self->setup_api_v1_std_config_routes(
+        $root,
+        "Config::TacacsProfiles",
+        "/tacacs_profiles",
+        "/tacacs_profile/#tacacs_profile_id",
+        "api.v1.Config.TacacsProfiles"
+      );
+
+    return ($collection_route, $resource_route);
+}
 
 =head2 setup_api_v1_config_floating_devices_routes
 

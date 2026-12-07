@@ -121,7 +121,7 @@ fields_to_mask
 
 =cut
 
-sub fields_to_mask { qw(radiusSecret cliPwd wsPwd) }
+sub fields_to_mask { qw(radiusSecret cliPwd wsPwd tacacsSecret) }
 
 =head1 AUTHOR
 

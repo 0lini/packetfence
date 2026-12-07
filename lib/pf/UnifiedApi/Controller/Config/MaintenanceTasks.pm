@@ -47,6 +47,7 @@ use pfappserver::Form::Config::Pfcron::security_event_maintenance;
 use pfappserver::Form::Config::Pfcron::password_of_the_day;
 use pfappserver::Form::Config::Pfcron::acct_cleanup;
 use pfappserver::Form::Config::Pfcron::dns_audit_log_cleanup;
+use pfappserver::Form::Config::Pfcron::tacacs_audit_log_cleanup;
 use pfappserver::Form::Config::Pfcron::admin_api_audit_log_cleanup;
 use pfappserver::Form::Config::Pfcron::bandwidth_maintenance;
 use pfappserver::Form::Config::Pfcron::ubiquiti_ap_mac_to_ip;
@@ -78,6 +79,7 @@ our %TYPES_TO_FORMS = (
       provisioning_compliance_poll
       radius_audit_log_cleanup
       dns_audit_log_cleanup
+      tacacs_audit_log_cleanup
       switch_cache_lldpLocalPort_description
       switch_cache_ifindex
       security_event_maintenance

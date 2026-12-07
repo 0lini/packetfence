@@ -628,6 +628,29 @@ index be82261324..60fea647d0 100644
  ExecStart=/usr/local/pf/sbin/pfsso-docker-wrapper
  ExecStop=/bin/bash -c "docker stop pfsso ; echo Stopped"
  Restart=on-failure
+diff --git a/conf/systemd/packetfence-pftacacs.service b/conf/systemd/packetfence-pftacacs.service
+index 195fadd34c..6f6308723b 100644
+--- a/conf/systemd/packetfence-pftacacs.service
++++ b/conf/systemd/packetfence-pftacacs.service
+@@ -9,15 +9,15 @@
+ TimeoutStopSec=60
+ NotifyAccess=all
+ Environment=LOG_LEVEL=INFO
+-ExecStartPre=/bin/perl -I/usr/local/pf/lib -I/usr/local/pf/lib_perl/lib/perl5 '-Mpf::services::manager::pftacacs' -e 'pf::services::manager::pftacacs->new()->generateConfig()'
++ExecStartPre=/usr/bin/perl -I/usr/local/pf/lib -I/usr/local/pf/lib_perl/lib/perl5 '-Mpf::services::manager::pftacacs' -e 'pf::services::manager::pftacacs->new()->generateConfig()'
+ ExecStart=/usr/local/pf/sbin/pftacacs-docker-wrapper
+ ExecStop=/bin/bash -c "docker stop pftacacs ; echo Stopped"
+ Restart=on-failure
+ Slice=packetfence.slice
+ PIDFile=/usr/local/pf/var/run/pftacacs-systemd-notify.pid
+ # iptables rules
+-ExecStartPost=/bin/perl -I/usr/local/pf/lib -I/usr/local/pf/lib_perl/lib/perl5/ -Mpf::iptables -Mpf::config -e 'pf::iptables::iptables_pftacacs_rules("add")'
+-ExecStopPost=/bin/perl -I/usr/local/pf/lib -I/usr/local/pf/lib_perl/lib/perl5/ -Mpf::iptables -Mpf::config -e 'pf::iptables::iptables_pftacacs_rules("REMOVE")'
++ExecStartPost=/usr/bin/perl -I/usr/local/pf/lib -I/usr/local/pf/lib_perl/lib/perl5/ -Mpf::iptables -Mpf::config -e 'pf::iptables::iptables_pftacacs_rules("add")'
++ExecStopPost=/usr/bin/perl -I/usr/local/pf/lib -I/usr/local/pf/lib_perl/lib/perl5/ -Mpf::iptables -Mpf::config -e 'pf::iptables::iptables_pftacacs_rules("REMOVE")'
+ 
+ [Install]
+ WantedBy=packetfence.target
 diff --git a/conf/systemd/packetfence-proxysql.service b/conf/systemd/packetfence-proxysql.service
 index b8c41df819..b9269fa612 100644
 --- a/conf/systemd/packetfence-proxysql.service

@@ -41,6 +41,7 @@ export {
   BaseFormGroupSwitch                 as FormGroupPfqueueGo,
   BaseFormGroupSwitch                 as FormGroupPfsso,
   BaseFormGroupSwitch                 as FormGroupPfstats,
+  BaseFormGroupSwitch                 as FormGroupPftacacs,
   BaseFormGroupSwitch                 as FormGroupPfudpproxy,
   BaseFormGroupSwitch                 as FormGroupProxysql,
   BaseFormGroupSwitch                 as FormGroupRadiusd,

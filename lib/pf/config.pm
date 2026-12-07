@@ -124,6 +124,8 @@ our (
     %Doc_Config,
 #floating_network_device.conf variables
     %ConfigFloatingDevices,
+#tacacs_profiles.conf variables
+    %ConfigTacacsProfiles,
 #cloud.conf variables
     %ConfigCloud,
 #firewall_sso.conf variables
@@ -204,6 +206,7 @@ BEGIN {
         %Config
         %ConfigNetworks %ConfigAuthentication %ConfigOAuth
         %ConfigFloatingDevices
+        %ConfigTacacsProfiles
         $ACCOUNTING_POLICY_TIME $ACCOUNTING_POLICY_BANDWIDTH
         $WIPS_SECURITY_EVENT_ID $thread $fqdn $reverse_fqdn
         $IF_INTERNAL $IF_ENFORCEMENT_VLAN $IF_ENFORCEMENT_INLINE $IF_ENFORCEMENT_DNS
@@ -296,6 +299,7 @@ tie @Profile_Filters, 'pfconfig::cached_array', 'resource::Profile_Filters';
 
 tie %ConfigAuthentication, 'pfconfig::cached_hash', 'resource::authentication_config_hash';
 tie %ConfigFloatingDevices, 'pfconfig::cached_hash', 'config::FloatingDevices';
+tie %ConfigTacacsProfiles, 'pfconfig::cached_hash', 'config::TacacsProfiles';
 
 tie %ConfigCloud, 'pfconfig::cached_hash', 'config::Cloud';
 

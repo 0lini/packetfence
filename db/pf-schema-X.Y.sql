@@ -1344,6 +1344,34 @@ CREATE TABLE `dns_audit_log` (
 ) ENGINE=InnoDB DEFAULT CHARACTER SET = 'utf8mb4' COLLATE = 'utf8mb4_general_ci';
 
 --
+-- Table structure for table `tacacs_audit_log`
+--
+
+CREATE TABLE IF NOT EXISTS `tacacs_audit_log` (
+  `id` BIGINT NOT NULL PRIMARY KEY AUTO_INCREMENT,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `type` varchar(16) NOT NULL,
+  `action` varchar(32) NOT NULL DEFAULT '',
+  `result` varchar(16) NOT NULL DEFAULT '',
+  `user_name` varchar(255) DEFAULT NULL,
+  `switch_id` varchar(255) DEFAULT NULL,
+  `switch_ip` varchar(45) DEFAULT NULL,
+  `rem_addr` varchar(255) DEFAULT NULL,
+  `port` varchar(255) DEFAULT NULL,
+  `priv_lvl` tinyint unsigned DEFAULT NULL,
+  `service` varchar(64) DEFAULT NULL,
+  `command` text DEFAULT NULL,
+  `profile` varchar(255) DEFAULT NULL,
+  `session_id` int unsigned DEFAULT NULL,
+  `task_id` varchar(64) DEFAULT NULL,
+  `reason` varchar(255) DEFAULT NULL,
+  `args` text DEFAULT NULL,
+   KEY `created_at` (`created_at`),
+   KEY `user_name` (`user_name`),
+   KEY `switch_id` (`switch_id`)
+) ENGINE=InnoDB DEFAULT CHARACTER SET = 'utf8mb4' COLLATE = 'utf8mb4_general_ci';
+
+--
 -- Table structure for table `admin_api_audit_log`
 --
 

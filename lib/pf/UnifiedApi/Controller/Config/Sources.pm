@@ -210,6 +210,7 @@ sub form_parameters {
               set_access_level_action
               set_bandwidth_balance_action
               set_role_action
+              set_tacacs_profile_action
               set_time_balance_action
               set_unreg_date_action
               substring_operator

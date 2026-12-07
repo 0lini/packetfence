@@ -14,7 +14,7 @@ use pfappserver::Form::Field::DynamicList;
 use pf::Authentication::Action;
 use HTML::FormHandler::Moose;
 use pf::Authentication::constants;
-use pf::config qw(%ConfigRoles);
+use pf::config qw(%ConfigRoles %ConfigTacacsProfiles);
 
 extends 'HTML::FormHandler::Field::Compound';
 has '+widget_wrapper' => (default => 'Bootstrap');
@@ -108,6 +108,12 @@ sub validate {
         my $role = $value->{value};
         if (defined $role && !exists $ConfigRoles{$role}) {
             $self->field('value')->add_error("$role does not exists");
+        }
+    }
+    elsif ($type eq 'set_tacacs_profile') {
+        my $profile = $value->{value};
+        if (defined $profile && !exists $ConfigTacacsProfiles{$profile}) {
+            $self->field('value')->add_error("$profile does not exists");
         }
     }
 }

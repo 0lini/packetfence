@@ -114,6 +114,14 @@ our @SyslogInfo = (
         'conditions' => [ '$programname == "pfsso-docker-wrapper"' ]
     },
     {
+        'description' => 'pftacacs general log',
+        'name'       => 'pftacacs.log',
+        'conditions' => [
+            '$programname == "pftacacs-docker-wrapper"',
+            '$programname == "pftacacs"',
+        ]
+    },
+    {
         'description' => 'FreeRADIUS accounting server log',
         'name'       => 'radius-acct.log',
         'conditions' => [ '$programname == "radiusd-acct-docker-wrapper"' ]

@@ -410,6 +410,7 @@ done
 %{__install} -D -m0644 conf/systemd/packetfence-mariadb.service %{buildroot}%{_unitdir}/packetfence-mariadb.service
 %{__install} -D -m0644 conf/systemd/packetfence-mysql-probe.service %{buildroot}%{_unitdir}/packetfence-mysql-probe.service
 %{__install} -D -m0644 conf/systemd/packetfence-pfacct.service %{buildroot}%{_unitdir}/packetfence-pfacct.service
+%{__install} -D -m0644 conf/systemd/packetfence-pftacacs.service %{buildroot}%{_unitdir}/packetfence-pftacacs.service
 %{__install} -D -m0644 conf/systemd/packetfence-pfdetect.service %{buildroot}%{_unitdir}/packetfence-pfdetect.service
 %{__install} -D -m0644 conf/systemd/packetfence-pfdhcplistener.service %{buildroot}%{_unitdir}/packetfence-pfdhcplistener.service
 %{__install} -D -m0644 conf/systemd/packetfence-pfdns.service %{buildroot}%{_unitdir}/packetfence-pfdns.service
@@ -1024,6 +1025,7 @@ fi
 %attr(0755, pf, pf)     /usr/local/pf/sbin/mysql-probe
 %attr(0755, pf, pf)     /usr/local/pf/sbin/pfconnector
 %attr(0755, pf, pf)     /usr/local/pf/sbin/pfacct
+%attr(0755, pf, pf)     /usr/local/pf/sbin/pftacacs
 %attr(0755, pf, pf)     /usr/local/pf/sbin/pfhttpd
 %attr(0755, pf, pf)     /usr/local/pf/sbin/pfdetect
 %attr(0755, pf, pf)     /usr/local/pf/sbin/pfdhcp
@@ -1063,6 +1065,7 @@ fi
 %attr(0755, pf, pf)     /usr/local/pf/sbin/pfdns-connector-docker-wrapper
 %attr(0755, pf, pf)     /usr/local/pf/sbin/proxysql-docker-wrapper
 %attr(0755, pf, pf)     /usr/local/pf/sbin/pfacct-docker-wrapper
+%attr(0755, pf, pf)     /usr/local/pf/sbin/pftacacs-docker-wrapper
 %attr(0755, pf, pf)     /usr/local/pf/sbin/pfldapexplorer-docker-wrapper
 %attr(0755, pf, pf)     /usr/local/pf/sbin/iptables_monitor.pl
 %attr(0755, pf, pf)     /usr/local/pf/sbin/ip6tables_monitor.pl
@@ -1128,6 +1131,8 @@ fi
                         /usr/local/pf/conf/stats.conf.example
 %config                 /usr/local/pf/conf/stats.conf.defaults
 %config(noreplace)      /usr/local/pf/conf/floating_network_device.conf
+%config(noreplace)      /usr/local/pf/conf/tacacs_profiles.conf
+                        /usr/local/pf/conf/tacacs_profiles.conf.example
 %config(noreplace)      /usr/local/pf/conf/guest-managers.conf
                         /usr/local/pf/conf/git_commit_id
                         /usr/local/pf/conf/build_id

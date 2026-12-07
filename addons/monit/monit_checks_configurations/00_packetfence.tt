@@ -202,6 +202,15 @@ CHECK PROCESS packetfence-pfacct MATCHING "pfacct"
     stop program  = "/usr/local/pf/bin/pfcmd service pfacct stop"
     if 3 restarts within 10 cycles then alert
 
+[% IF PFTACACS_ENABLED %]
+CHECK PROCESS packetfence-pftacacs MATCHING "pftacacs"
+    group PacketFence
+    start program = "/usr/local/pf/bin/pfcmd service pftacacs start" with timeout 60 seconds
+    stop program  = "/usr/local/pf/bin/pfcmd service pftacacs stop"
+    if 3 restarts within 10 cycles then alert
+    if failed host 127.0.0.1 port [% PFTACACS_PORT %] type tcp for 5 cycles then restart
+[% END %]
+
 CHECK PROCESS packetfence-pfpki MATCHING "pfpki"
     group PacketFence
     start program = "/usr/local/pf/bin/pfcmd service pfpki start" with timeout 60 seconds

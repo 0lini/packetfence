@@ -1,0 +1,35 @@
+# TACACS+ profiles
+#
+# A profile is given to the administrators of the network devices by the
+# set_tacacs_profile action of an administration rule of an authentication
+# source.
+#
+# privilege_level: from 0 to 15, sent as priv-lvl when a shell starts and the
+#                  highest level the user can enable.
+# default_action:  permit or deny, for the commands no rule matches.
+# attributes:      one per line, name=value (mandatory) or name*value
+#                  (optional). Prefix with [service] to send the attribute for
+#                  that service only.
+# commands:        one rule per line, "permit <regex>" or "deny <regex>". The
+#                  regular expression has to match the whole command line. The
+#                  first matching rule wins.
+
+[network-admin]
+description=Full access to the network devices
+privilege_level=15
+default_action=permit
+attributes=<<EOT
+shell:roles*"network-admin"
+[junos-exec] local-user-name=super-user
+EOT
+
+[network-operator]
+description=Read only access to the network devices
+privilege_level=1
+default_action=deny
+commands=<<EOT
+deny show (running-config|startup-config).*
+permit show .*
+permit (ping|traceroute) \S+
+permit (exit|logout|quit|end)
+EOT

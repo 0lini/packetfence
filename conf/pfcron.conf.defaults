@@ -568,6 +568,48 @@ window=1h
 # Local task
 local=0
 
+[tacacs_audit_log_cleanup]
+#
+# type
+#
+# Task type
+type=tacacs_audit_log_cleanup
+#
+# status
+#
+# If the task is enabled
+status=enabled
+#
+# description
+#
+# The description of task
+description=Controls the cleanup of the tacacs_audit_log table. Entries older than the window will be removed from the table.
+#
+# schedule
+#
+# The schedule of task
+schedule=@every 1m
+#
+# batch
+#
+# How many tacacs_audit_log_cleanup entries to clean up in one run
+batch=100
+#
+# timeout
+#
+# How long a tacacs_audit_log_cleanup job can run
+timeout=10s
+#
+# window
+#
+# How long to keep a tacacs_audit_log_cleanup entry before deleting it
+window=30D
+#
+# local
+#
+# Local task
+local=0
+
 [security_event_maintenance]
 #
 # type

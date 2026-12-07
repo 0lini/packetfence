@@ -159,6 +159,20 @@ has_field 'cliAccess' =>
    tags => { after_element => \&help,
              help => 'Allow this switch to use PacketFence as a radius server for CLI access'},
   );
+has_field 'tacacsAccess' =>
+  (
+   type => 'Toggle',
+   label => 'TACACS+ Access Enabled',
+   tags => { after_element => \&help,
+             help => 'Allow this device to use PacketFence as its TACACS+ server for administrator logins, command authorization and accounting.'},
+  );
+has_field 'tacacsSecret' =>
+  (
+   type => 'ObfuscatedText',
+   label => 'TACACS+ Shared Secret',
+   tags => { after_element => \&help,
+             help => 'Shared secret configured on the device for TACACS+. A device without a secret can only connect over TLS with a client certificate.'},
+  );
 has_field 'NetworkMap' =>
   (
    type => 'Toggle',
@@ -327,7 +341,7 @@ has_field macSearchesSleepInterval  =>
 
 has_block definition =>
   (
-   render_list => [ qw(description type mode group deauthMethod useCoA deauthOnPrevious host_mode cliAccess ExternalPortalEnforcement VoIPEnabled VoIPLLDPDetect VoIPCDPDetect VoIPDHCPDetect VoIPFullAuthorization PostMfaValidation uplink_dynamic uplink controllerIp controllerPort disconnectPort coaPort) ],
+   render_list => [ qw(description type mode group deauthMethod useCoA deauthOnPrevious host_mode cliAccess tacacsAccess tacacsSecret ExternalPortalEnforcement VoIPEnabled VoIPLLDPDetect VoIPCDPDetect VoIPDHCPDetect VoIPFullAuthorization PostMfaValidation uplink_dynamic uplink controllerIp controllerPort disconnectPort coaPort) ],
   );
 
 has_field 'SNMPUseConnector' =>

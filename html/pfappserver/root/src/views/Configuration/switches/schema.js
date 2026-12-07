@@ -90,6 +90,7 @@ export const schema = (props, roles) => {
     disconnectPort: yup.string().nullable().minAsInt(1, i18n.t('Invalid port.')),
     coaPort: yup.string().nullable().minAsInt(1, i18n.t('Invalid port.')),
     radiusSecret: yup.string().nullable(),
+    tacacsSecret: yup.string().nullable(),
 
     ...rolesSchema
   })

@@ -44,6 +44,12 @@ cliUser =
 cliPwd =
 cliEnablePwd =
 #
+# TACACS+
+#
+# tacacsAccess allows the device to use PacketFence as its TACACS+ server
+tacacsAccess = N
+tacacsSecret =
+#
 # SNMP section
 #
 

@@ -21,7 +21,7 @@ with qw(
 
 use HTTP::Status qw(:constants is_success);
 use List::MoreUtils qw(uniq);
-use pf::config qw(%Config %ConfigMfa);
+use pf::config qw(%Config %ConfigMfa %ConfigTacacsProfiles);
 use pf::web::util;
 use pf::Authentication::constants;
 use pf::Authentication::Action;
@@ -130,6 +130,13 @@ our %ACTION_FIELD_OPTIONS = (
         wrapper        => 0,
         element_class => ['chzn-deselect'],
         options_method => \&options_trigger_portal_mfa,
+    },
+    $Actions::SET_TACACS_PROFILE => {
+        type           => 'Select',
+        do_label       => 0,
+        wrapper        => 0,
+        element_class => ['chzn-deselect'],
+        options_method => \&options_set_tacacs_profile,
     },
 );
 
@@ -302,6 +309,18 @@ sub options_trigger_portal_mfa {
 
     return map { $_ => $_} grep {$ConfigMfa{$_}->{"scope"} =~ /Portal/i } keys %ConfigMfa;
 
+}
+
+=head2 options_set_tacacs_profile
+
+retrieve the TACACS+ profiles
+
+=cut
+
+sub options_set_tacacs_profile {
+    my ($self) = @_;
+
+    return map { $_ => $_ } sort keys %ConfigTacacsProfiles;
 }
 
 =head2 options_trigger_radius_mfa

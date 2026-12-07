@@ -40,6 +40,8 @@ our (
     $pf_doc_file,
     #floating_network_device.conf variables
     $floating_devices_config_file,
+    #tacacs_profiles.conf variables
+    $tacacs_profiles_config_file,
     $event_loggers_config_file,
     #dhcp_fingerprints.conf variables
     $dhcp_fingerprints_file, $dhcp_fingerprints_url,
@@ -155,6 +157,7 @@ BEGIN {
         $oauth_ip_file
         $pf_doc_file
         $floating_devices_config_file
+        $tacacs_profiles_config_file
         $event_loggers_config_file
         $dhcp_fingerprints_file $dhcp_fingerprints_url
         $oui_file $oui_url
@@ -325,6 +328,7 @@ $security_events_config_file       = catfile($conf_dir, "security_events.conf");
 $authentication_config_file   = catfile($conf_dir, "authentication.conf");
 $event_loggers_config_file = catfile($conf_dir, "event_loggers.conf");
 $floating_devices_config_file = catfile($conf_dir, "floating_network_device.conf"); # TODO: Adjust to /floating_devices.conf when $floating_devices_file will be deprecated
+$tacacs_profiles_config_file = catfile($conf_dir, "tacacs_profiles.conf");
 $wrix_config_file = catfile($conf_dir, "wrix.conf");
 $allowed_device_oui_file   = catfile($conf_dir,"allowed_device_oui.txt");
 $allowed_device_types_file = catfile($conf_dir,"allowed_device_types.txt");
@@ -403,7 +407,7 @@ $connectors_config_file = catdir($conf_dir,"connectors.conf");
   fingerbank.log httpd.apache api-frontend.log
   pfacct.log pfstats.log packetfence.log pfdhcp.log
   pfdns.log pfconfig.log pfdetect.log pffilter.log
-  pfdhcplistener.log pfcron.log pfsso.log
+  pfdhcplistener.log pfcron.log pfsso.log pftacacs.log
   radius-acct.log radius-eduroam.log radius-load_balancer.log
   radius.log redis-cache.log redis_ntlm_cache.log
   redis_queue.log redis_server.log mariadb.log
@@ -423,6 +427,7 @@ $connectors_config_file = catdir($conf_dir,"connectors.conf");
     $ui_config_file,$provisioning_config_file,$oauth_ip_file,$log_config_file,
     $self_service_config_file,
     $admin_roles_config_file,$wrix_config_file,
+    $tacacs_profiles_config_file,
     $vlan_filters_config_file,$vlan_filters_config_default_file,$cloud_config_file,$firewall_sso_config_file,$scan_config_file,
     $pfdetect_config_file,$pfqueue_config_file,
     $pki_provider_config_file,

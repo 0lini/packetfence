@@ -252,6 +252,47 @@ sub radius_switch_access : Public {
 }
 
 
+=head2 tacacs_login
+
+Authenticate a user who logs in a network device with TACACS+
+
+=cut
+
+sub tacacs_login : Public {
+    my ($class, @args) = @_;
+    return $class->_tacacs_call('login', @args);
+}
+
+=head2 tacacs_authorize
+
+Find the TACACS+ profile of a user
+
+=cut
+
+sub tacacs_authorize : Public {
+    my ($class, @args) = @_;
+    return $class->_tacacs_call('authorize', @args);
+}
+
+=head2 _tacacs_call
+
+Call a method of pf::tacacs, an error is reported in the answer so pftacacs
+tells the device the service is unavailable rather than rejecting the user.
+
+=cut
+
+sub _tacacs_call {
+    my ($class, $method, @args) = @_;
+    my $args = (@args == 1 && ref($args[0]) eq 'HASH') ? $args[0] : {@args};
+    require pf::tacacs;
+    my $return = eval { pf::tacacs->new->$method($args) };
+    if ($@ || ref($return) ne 'HASH') {
+        $logger->error("tacacs $method failed with error: " . ($@ || 'no answer'));
+        return { status => $pf::tacacs::STATUS_ERROR, reason => 'internal error' };
+    }
+    return $return;
+}
+
 =head2 update_ip4log
 
 Update ip4log based on provided IP addresses and MAC addresses

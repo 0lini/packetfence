@@ -26,6 +26,12 @@ const setup = () => {
       can: 'read radius_log'
     },
     {
+      name: i18n.t('TACACS+ Audit Logs'),
+      path: '/auditing/tacacslogs/search',
+      saveSearchNamespace: 'tacacsLogs',
+      can: 'read tacacs_log'
+    },
+    {
       name: i18n.t('DHCP Option 82'),
       path: '/auditing/dhcpoption82s/search',
       saveSearchNamespace: 'dhcpOption82Logs',

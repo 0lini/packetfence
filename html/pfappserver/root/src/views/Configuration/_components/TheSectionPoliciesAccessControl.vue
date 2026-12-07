@@ -18,6 +18,8 @@
             <dd v-t="'Authentication sources identify users and assign them roles and access durations.'"></dd>
             <dt v-t="'Network Devices:'"></dt>
             <dd v-t="'PacketFence manages switches, access points, and WiFi controllers. Add the equipment you want PacketFence to manage and configure the role-to-VLAN, ACL, and policy identifier mappings. Switch groups allow you to apply shared configurations across multiple devices.'"></dd>
+            <dt v-t="'TACACS+:'"></dt>
+            <dd v-t="'PacketFence can act as the TACACS+ server of your network devices. TACACS+ profiles define the privilege level, attributes and allowed commands of the administrators who log in to these devices.'"></dd>
             <dt v-t="'Connection Profiles:'"></dt>
             <dd v-t="'Connection profiles control the behavior when devices connect to your network, such as displaying a captive portal or auto-registering the device.'"></dd>
         </dl>

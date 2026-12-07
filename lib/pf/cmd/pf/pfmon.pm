@@ -53,6 +53,8 @@ pfcmd pfmon <task> [options...]
 
 =item security_event_maintenance
 
+=item tacacs_audit_log_cleanup
+
 =item switch_cache_lldpLocalPort_description
 
 =item switch_cache_ifindex

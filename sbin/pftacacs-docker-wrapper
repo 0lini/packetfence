@@ -1,0 +1,17 @@
+#!/bin/bash
+
+source /usr/local/pf/containers/systemd-service
+
+name=pftacacs
+
+args=`base_args $name`
+args="$args -v /usr/local/pf/conf/system_init_key:/usr/local/pf/conf/system_init_key"
+# Certificate, key and client CA of TACACS+ over TLS (tacacs.tls_cert, tacacs.tls_key, tacacs.tls_client_ca)
+args="$args -v /usr/local/pf/conf/ssl:/usr/local/pf/conf/ssl"
+# pftacacs listens on the ports configured in the tacacs section of pf.conf
+# (49 and 300 by default) and identifies the devices by the source address of
+# their connections: use the network of the host so the ports follow the
+# configuration and the source addresses are never rewritten.
+args="$args --network=host"
+
+run $name "$args"

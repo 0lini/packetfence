@@ -54,6 +54,7 @@ export const types = {
 export const administrationRuleActionsFromSourceType = (sourceType) => ([
   ...[
     pfActions.set_access_level,
+    pfActions.set_tacacs_profile,
   ],
   ...((['AD', 'AzureAD', 'LDAP', 'GoogleWorkspaceLDAP', 'EDIR'].includes(sourceType))
     ? [
