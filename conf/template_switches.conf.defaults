@@ -107,7 +107,8 @@ EOT
 [Extreme::FabricEngine]
 # Extreme Networks Fabric Engine (formerly VOSS), Universal Switch hardware
 # targeted at Fabric Engine 9.4.2
-# - data VLAN (untagged) assigned with Extreme-Dynamic-Client-Assignment
+# - data VLAN (untagged) and ISID assigned with Fabric-Attach-VLAN-ISID
+#   (vendor 562, attribute 171, already in the shipped dictionaries)
 # - ISID computed from the VLAN ID: 1201 followed by the VLAN ID padded to 4 digits
 #   (VLAN 1 => 12010001, VLAN 1005 => 12011005)
 # - voice VLAN (tagged) handled like the HPE/Aruba templates
@@ -117,13 +118,12 @@ EOT
 # - no PORTBOUNCE on Disconnect: it would bounce the whole port, including a
 #   phone in front of the PC. MAB devices may keep their old IP until DHCP renews
 # Not yet verified on a switch:
-# - Extreme-Dynamic-Client-Assignment needs a dictionary entry (vendor 1916)
-# - the separator between key/value pairs is assumed to be a comma
+# - the Fabric-Attach-VLAN-ISID value is assumed to be <VLAN>:<ISID>
 # - Egress-VLAN-Name (RFC 4675) support for the voice VLAN
 description=Extreme Fabric Engine
 radiusDisconnect=disconnect
 acceptVlan= <<EOT
-Extreme-Dynamic-Client-Assignment = create=vlan,pv=$vlan,vni=1201${substr(join("", "0000", $vlan), -4, 4)}
+Fabric-Attach-VLAN-ISID = ${vlan}:1201${substr(join("", "0000", $vlan), -4, 4)}
 EOT
 reject=Reply-Message = This node is not allowed to use this service
 disconnect= <<EOT
